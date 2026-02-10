@@ -1,0 +1,13 @@
+RCS
+*~
+build
+TimberWolfSC
+config.log
+config.status
+Makefile
+autom4te.cache
+*.o
+*.lo
+*.deps
+*.dSYM
+*.DS_Store

@@ -1,0 +1,519 @@
+# makefile for TimberwolfSC  
+#
+# to use makefile first type 
+#    make install <CR>
+# this creates directory for object
+# followed by 
+#  make  <CR>
+
+
+# Non Yale users should be aware that this makefile will not work without
+# modifying section below.  See details below.
+
+DIRNAME=obj
+
+DIR=./${DIRNAME}/
+
+INC=standard.h route.h 
+
+CFLAGS=-O
+
+#----------------------------------------------------------------
+# The information below is modified by the configure script when
+# Makefile is generated from Makefile.in.  You shouldn't normally
+# modify any of this stuff by hand.
+#----------------------------------------------------------------
+
+AC_FLAGS =              @DEFS@
+CC =            	@CC@
+LIB=			@LIBS@ @MATH_LIBS@
+
+
+SRC=	acceptt.c\
+ 	addimp.c\
+ 	alignfeed.c\
+ 	buildimp.c\
+ 	changrid.c\
+ 	clean.c\
+ 	closepins.c\
+ 	config1.c\
+ 	configure.c\
+ 	configuref.c\
+ 	controlf.c\
+ 	countf.c\
+ 	date.c\
+ 	debug.c\
+ 	dimbox.c\
+ 	finalwire.c\
+ 	findcost.c\
+ 	findcostf.c\
+ 	findest.c\
+ 	findfeeds.c\
+ 	findrchk.c\
+ 	findrcost.c\
+ 	findunlap.c\
+ 	globe.c\
+ 	globedbg.c\
+ 	globroute.c\
+ 	gparser.c\
+ 	grdcell.c\
+ 	hash.c\
+ 	implfeeds.c\
+ 	main.c\
+ 	mergplist.c\
+ 	move.c\
+ 	mt.c\
+ 	okmalloc.c\
+ 	outpins.c\
+ 	output.c\
+ 	parser.c\
+ 	purcost.c\
+ 	qsorte.c\
+ 	qsortg.c\
+ 	qsortgdx.c\
+ 	qsortx.c\
+ 	rand.c\
+ 	readblck.c\
+ 	readcell.c\
+ 	readnets.c\
+ 	readpar.c\
+ 	readseg.c\
+ 	savewolf.c\
+ 	sortpin.c\
+ 	stats.c\
+ 	uc0.c\
+ 	ucg0.c\
+ 	ucgxp.c\
+ 	uclosepns.c\
+ 	ucxx1.c\
+ 	ucxx2.c\
+ 	ucxxo1.c\
+ 	ucxxo2.c\
+ 	ucxxp.c\
+ 	uglobe.c\
+ 	uglobrout.c\
+ 	ugpair.c\
+ 	uloop.c\
+ 	uloop2.c\
+ 	unetseg.c\
+ 	unlap.c\
+ 	upair.c\
+ 	urcost.c\
+ 	utemp.c\
+ 	utils.c\
+ 	xcompact.c\
+ 	xpickint.c\
+	outcm.c
+
+OBJ=	${DIR}acceptt.o\
+	${DIR}addimp.o\
+	${DIR}alignfeed.o\
+	${DIR}buildimp.o\
+	${DIR}changrid.o\
+	${DIR}clean.o\
+	${DIR}closepins.o\
+	${DIR}config1.o\
+	${DIR}configure.o\
+	${DIR}configuref.o\
+	${DIR}controlf.o\
+	${DIR}countf.o\
+	${DIR}date.o\
+	${DIR}debug.o\
+	${DIR}dimbox.o\
+	${DIR}finalwire.o\
+	${DIR}findcost.o\
+	${DIR}findcostf.o\
+	${DIR}findest.o\
+	${DIR}findfeeds.o\
+	${DIR}findrchk.o\
+	${DIR}findrcost.o\
+	${DIR}findunlap.o\
+	${DIR}globe.o\
+	${DIR}globedbg.o\
+	${DIR}globroute.o\
+	${DIR}gparser.o\
+	${DIR}grdcell.o\
+	${DIR}hash.o\
+	${DIR}implfeeds.o\
+	${DIR}main.o\
+	${DIR}mergplist.o\
+	${DIR}move.o\
+	${DIR}mt.o\
+	${DIR}okmalloc.o\
+	${DIR}outpins.o\
+	${DIR}output.o\
+	${DIR}parser.o\
+	${DIR}purcost.o\
+	${DIR}qsorte.o\
+	${DIR}qsortg.o\
+	${DIR}qsortgdx.o\
+	${DIR}qsortx.o\
+	${DIR}rand.o\
+	${DIR}readblck.o\
+	${DIR}readcell.o\
+	${DIR}readnets.o\
+	${DIR}readpar.o\
+	${DIR}readseg.o\
+	${DIR}savewolf.o\
+	${DIR}sortpin.o\
+	${DIR}stats.o\
+	${DIR}uc0.o\
+	${DIR}ucg0.o\
+	${DIR}ucgxp.o\
+	${DIR}uclosepns.o\
+	${DIR}ucxx1.o\
+	${DIR}ucxx2.o\
+	${DIR}ucxxo1.o\
+	${DIR}ucxxo2.o\
+	${DIR}ucxxp.o\
+	${DIR}uglobe.o\
+	${DIR}uglobrout.o\
+	${DIR}ugpair.o\
+	${DIR}uloop.o\
+	${DIR}uloop2.o\
+	${DIR}unetseg.o\
+	${DIR}unlap.o\
+	${DIR}upair.o\
+	${DIR}urcost.o\
+	${DIR}utemp.o\
+	${DIR}utils.o\
+	${DIR}xcompact.o\
+	${DIR}xpickint.o\
+	${DIR}outcm.o
+
+TimberWolfSC : ${OBJ} 
+	${CC} -c ${CFLAGS} date.c
+	mv date.o ${DIR}date.o 
+	${PURIFY} ${CC} ${CFLAGS} -o TimberWolfSC ${OBJ} ${LIB}
+
+test:	TimberWolfSC
+	cd test1 ; ../TimberWolfSC stdcell ; ../comparetw stdcell
+	cd test2 ; ../TimberWolfSC p1 ; ../comparetw p1
+	cd test3 ; ../TimberWolfSC struct ; ../comparetw struct
+
+clean:
+	-rm -f *.a ${DIR}* core errs *~ *.bak \#* TAGS *.E a.out errors
+
+distclean: clean
+	-rm -f Makefile config.status config.cache config.log TimberWolfSC
+	-rm -f test1/*.bak test1/*.out test1/*.pin test1/*.pl1 test1/*.pl2 \
+	       test1/*.sav test1/*.sv2 test1/*.twf
+	-rm -f test2/*.bak test2/*.out test2/*.pin test2/*.pl1 test2/*.pl2 \
+	       test2/*.sav test2/*.sv2 test2/*.twf
+	-rm -f test3/*.bak test3/*.out test3/*.pin test3/*.pl1 test3/*.pl2 \
+	       test3/*.sav test3/*.sv2 test3/*.twf
+
+${OBJ} : standard.h
+${DIR}move.o ${DIR}mt.o : mt.h
+${DIR}main.o ${DIR}readpar: main.h
+${DIR}mt.o : lists.h
+${DIR}mt.o : kenk.h
+${DIR}clean.o ${DIR}ucxxo1.o ${DIR}ucxxo2.o ${DIR}ucxx1.o ${DIR}ucxx2.o ${DIR}ucxxp.o : ucxxglb.h
+${DIR}globe.o ${DIR}closepins.o ${DIR}uglobe.o ${DIR}uclosepns.o : route.h
+${DIR}findrcost.o ${DIR}globroute.o ${DIR}mergplist.o ${DIR}readseg.o \
+${DIR}rglobals.o ${DIR}urcost.o ${DIR}ucg0.o ${DIR}ucgxp.o \
+${DIR}uclosepns.o ${DIR}uglobe.o \
+${DIR}uglobrout.o ${DIR}ugpair.o ${DIR}unetseg.o ${DIR}findrchk.o ${DIR}changrid.o \
+${DIR}outpins.o ${DIR}savewolf.o : groute.h
+
+# how to compile the individual src files
+${DIR}acceptt.o:	acceptt.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} acceptt.c
+	mv acceptt.o ${DIR}acceptt.o 
+
+${DIR}addimp.o:	addimp.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} addimp.c
+	mv addimp.o ${DIR}addimp.o 
+
+${DIR}alignfeed.o:	alignfeed.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} alignfeed.c
+	mv alignfeed.o ${DIR}alignfeed.o 
+
+${DIR}buildimp.o:	buildimp.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} buildimp.c
+	mv buildimp.o ${DIR}buildimp.o 
+
+${DIR}changrid.o:	changrid.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} changrid.c
+	mv changrid.o ${DIR}changrid.o 
+
+${DIR}clean.o:	clean.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} clean.c
+	mv clean.o ${DIR}clean.o 
+
+${DIR}closepins.o:	closepins.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} closepins.c
+	mv closepins.o ${DIR}closepins.o 
+
+${DIR}config1.o:	config1.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} config1.c
+	mv config1.o ${DIR}config1.o 
+
+${DIR}configure.o:	configure.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} configure.c
+	mv configure.o ${DIR}configure.o 
+
+${DIR}configuref.o:	configuref.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} configuref.c
+	mv configuref.o ${DIR}configuref.o 
+
+${DIR}controlf.o:	controlf.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} controlf.c
+	mv controlf.o ${DIR}controlf.o 
+
+${DIR}countf.o:	countf.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} countf.c
+	mv countf.o ${DIR}countf.o 
+
+${DIR}date.o:	date.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} date.c
+	mv date.o ${DIR}date.o 
+
+${DIR}debug.o:	debug.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} debug.c
+	mv debug.o ${DIR}debug.o 
+
+${DIR}dimbox.o:	dimbox.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} dimbox.c
+	mv dimbox.o ${DIR}dimbox.o 
+
+${DIR}finalwire.o:	finalwire.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} finalwire.c
+	mv finalwire.o ${DIR}finalwire.o 
+
+${DIR}findcost.o:	findcost.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findcost.c
+	mv findcost.o ${DIR}findcost.o 
+
+${DIR}findcostf.o:	findcostf.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findcostf.c
+	mv findcostf.o ${DIR}findcostf.o 
+
+${DIR}findest.o:	findest.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findest.c
+	mv findest.o ${DIR}findest.o 
+
+${DIR}findfeeds.o:	findfeeds.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findfeeds.c
+	mv findfeeds.o ${DIR}findfeeds.o 
+
+${DIR}findrchk.o:	findrchk.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findrchk.c
+	mv findrchk.o ${DIR}findrchk.o 
+
+${DIR}findrcost.o:	findrcost.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findrcost.c
+	mv findrcost.o ${DIR}findrcost.o 
+
+${DIR}findunlap.o:	findunlap.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} findunlap.c
+	mv findunlap.o ${DIR}findunlap.o 
+
+${DIR}globe.o:	globe.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} globe.c
+	mv globe.o ${DIR}globe.o 
+
+${DIR}globedbg.o:	globedbg.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} globedbg.c
+	mv globedbg.o ${DIR}globedbg.o 
+
+${DIR}globroute.o:	globroute.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} globroute.c
+	mv globroute.o ${DIR}globroute.o 
+
+${DIR}gparser.o:	gparser.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} gparser.c
+	mv gparser.o ${DIR}gparser.o 
+
+${DIR}grdcell.o:	grdcell.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} grdcell.c
+	mv grdcell.o ${DIR}grdcell.o 
+
+${DIR}hash.o:	hash.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} hash.c
+	mv hash.o ${DIR}hash.o 
+
+${DIR}implfeeds.o:	implfeeds.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} implfeeds.c
+	mv implfeeds.o ${DIR}implfeeds.o 
+
+${DIR}main.o:	main.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} main.c
+	mv main.o ${DIR}main.o 
+
+${DIR}mergplist.o:	mergplist.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} mergplist.c
+	mv mergplist.o ${DIR}mergplist.o 
+
+${DIR}move.o:	move.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} move.c
+	mv move.o ${DIR}move.o 
+
+${DIR}mt.o:	mt.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} mt.c
+	mv mt.o ${DIR}mt.o 
+
+${DIR}okmalloc.o:	okmalloc.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} okmalloc.c
+	mv okmalloc.o ${DIR}okmalloc.o 
+
+${DIR}outpins.o:	outpins.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} outpins.c
+	mv outpins.o ${DIR}outpins.o 
+
+${DIR}output.o:	output.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} output.c
+	mv output.o ${DIR}output.o 
+
+${DIR}parser.o:	parser.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} parser.c
+	mv parser.o ${DIR}parser.o 
+
+${DIR}purcost.o:	purcost.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} purcost.c
+	mv purcost.o ${DIR}purcost.o 
+
+${DIR}qsorte.o:	qsorte.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} qsorte.c
+	mv qsorte.o ${DIR}qsorte.o 
+
+${DIR}qsortg.o:	qsortg.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} qsortg.c
+	mv qsortg.o ${DIR}qsortg.o 
+
+${DIR}qsortgdx.o:	qsortgdx.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} qsortgdx.c
+	mv qsortgdx.o ${DIR}qsortgdx.o 
+
+${DIR}qsortx.o:	qsortx.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} qsortx.c
+	mv qsortx.o ${DIR}qsortx.o 
+
+${DIR}rand.o:	rand.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} rand.c
+	mv rand.o ${DIR}rand.o 
+
+${DIR}readblck.o:	readblck.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} readblck.c
+	mv readblck.o ${DIR}readblck.o 
+
+${DIR}readcell.o:	readcell.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} readcell.c
+	mv readcell.o ${DIR}readcell.o 
+
+${DIR}readnets.o:	readnets.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} readnets.c
+	mv readnets.o ${DIR}readnets.o 
+
+${DIR}readpar.o:	readpar.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} readpar.c
+	mv readpar.o ${DIR}readpar.o 
+
+${DIR}readseg.o:	readseg.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} readseg.c
+	mv readseg.o ${DIR}readseg.o 
+
+${DIR}savewolf.o:	savewolf.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} savewolf.c
+	mv savewolf.o ${DIR}savewolf.o 
+
+${DIR}sortpin.o:	sortpin.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} sortpin.c
+	mv sortpin.o ${DIR}sortpin.o 
+
+${DIR}stats.o:	stats.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} stats.c
+	mv stats.o ${DIR}stats.o 
+
+${DIR}uc0.o:	uc0.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uc0.c
+	mv uc0.o ${DIR}uc0.o 
+
+${DIR}ucg0.o:	ucg0.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucg0.c
+	mv ucg0.o ${DIR}ucg0.o 
+
+${DIR}ucgxp.o:	ucgxp.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucgxp.c
+	mv ucgxp.o ${DIR}ucgxp.o 
+
+${DIR}uclosepns.o:	uclosepns.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uclosepns.c
+	mv uclosepns.o ${DIR}uclosepns.o 
+
+${DIR}ucxx1.o:	ucxx1.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucxx1.c
+	mv ucxx1.o ${DIR}ucxx1.o 
+
+${DIR}ucxx2.o:	ucxx2.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucxx2.c
+	mv ucxx2.o ${DIR}ucxx2.o 
+
+${DIR}ucxxo1.o:	ucxxo1.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucxxo1.c
+	mv ucxxo1.o ${DIR}ucxxo1.o 
+
+${DIR}ucxxo2.o:	ucxxo2.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucxxo2.c
+	mv ucxxo2.o ${DIR}ucxxo2.o 
+
+${DIR}ucxxp.o:	ucxxp.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ucxxp.c
+	mv ucxxp.o ${DIR}ucxxp.o 
+
+${DIR}uglobe.o:	uglobe.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uglobe.c
+	mv uglobe.o ${DIR}uglobe.o 
+
+${DIR}uglobrout.o:	uglobrout.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uglobrout.c
+	mv uglobrout.o ${DIR}uglobrout.o 
+
+${DIR}ugpair.o:	ugpair.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} ugpair.c
+	mv ugpair.o ${DIR}ugpair.o 
+
+${DIR}uloop.o:	uloop.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uloop.c
+	mv uloop.o ${DIR}uloop.o 
+
+${DIR}uloop2.o:	uloop2.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} uloop2.c
+	mv uloop2.o ${DIR}uloop2.o 
+
+${DIR}unetseg.o:	unetseg.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} unetseg.c
+	mv unetseg.o ${DIR}unetseg.o 
+
+${DIR}unlap.o:	unlap.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} unlap.c
+	mv unlap.o ${DIR}unlap.o 
+
+${DIR}upair.o:	upair.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} upair.c
+	mv upair.o ${DIR}upair.o 
+
+${DIR}urcost.o:	urcost.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} urcost.c
+	mv urcost.o ${DIR}urcost.o 
+
+${DIR}utemp.o:	utemp.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} utemp.c
+	mv utemp.o ${DIR}utemp.o 
+
+${DIR}utils.o:	utils.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} utils.c
+	mv utils.o ${DIR}utils.o 
+
+${DIR}xcompact.o:	xcompact.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} xcompact.c
+	mv xcompact.o ${DIR}xcompact.o 
+
+${DIR}xpickint.o:	xpickint.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} xpickint.c
+	mv xpickint.o ${DIR}xpickint.o 
+
+${DIR}outcm.o:	outcm.c ${INC}
+	$(CC) -c ${CFLAGS} ${AC_FLAGS} outcm.c
+	mv outcm.o ${DIR}outcm.o 
+

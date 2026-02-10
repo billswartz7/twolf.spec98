@@ -1,0 +1,437 @@
+#include "standard.h"
+int delta_vert_cost ;   /* used outside this file */
+int tot_num_feeds ;     /* used outside this file */
+int tot_missing_rows ;  /* used outside this file */
+extern int numRows ;
+extern int rowHeight ;
+extern int ablock ;
+extern int bblock ;
+int *num_feeds ;
+int *tmp_num_feeds ;
+int *missing_rows ;
+int *tmp_missing_rows ;
+char **rows ;
+char **tmp_rows ;
+#define T 2
+#define R 3
+
+
+new_dbox( antrmptr , costptr )
+TEBOXPTR antrmptr ;
+int *costptr ;
+{
+
+DBOXPTR  dimptr ;
+NBOXPTR  nptr ;
+TEBOXPTR termptr ;
+int middle ;
+
+for( termptr = antrmptr ; termptr != TERMNULL ; termptr =
+					    termptr->nextterm ) {
+    dimptr = netarray[ termptr->net ] ;
+    middle = (dimptr->xmin + dimptr->xmax) / 2  ;
+    nptr = termptr->termptr ;
+
+    if( nptr->newx >= dimptr->xmax ) {
+	*costptr += nptr->newx - dimptr->xmax ;
+    } else if( nptr->newx <= dimptr->xmin ) {
+	*costptr += dimptr->xmin - nptr->newx ;
+    } else {
+
+    }
+
+    *costptr += ABS( termptr->termptr->newx - middle ) -
+		ABS( termptr->termptr->xpos - middle ) ;
+}
+return ;
+}
+
+
+new_dbox_a( antrmptr , costptr )
+TEBOXPTR antrmptr ;
+int *costptr ;
+{
+
+DBOXPTR  dimptr ;
+TEBOXPTR termptr ;
+int middle , net ;
+
+for( termptr = antrmptr ; termptr != TERMNULL ; termptr =
+					    termptr->nextterm ) {
+    net = termptr->net ;
+    dimptr = netarray[ net ] ;
+    middle = (dimptr->xmin + dimptr->xmax) / 2  ;
+
+    *costptr += ABS( termptr->termptr->newx - middle ) -
+		ABS( termptr->termptr->xpos - middle ) ;
+
+    tmp_rows[net][ablock]-- ;
+    tmp_rows[net][bblock]++ ;
+
+    dimptr->dflag = 1 ;
+}
+
+return ;
+}
+
+
+
+new_dbox_b( antrmptr , costptr )
+TEBOXPTR antrmptr ;
+int *costptr ;
+{
+
+DBOXPTR  dimptr ;
+TEBOXPTR termptr ;
+int middle , net ;
+
+for( termptr = antrmptr ; termptr != TERMNULL ; termptr =
+					    termptr->nextterm ) {
+    net = termptr->net ;
+    dimptr = netarray[ net ] ;
+    middle = (dimptr->xmin + dimptr->xmax) / 2  ;
+
+    *costptr += ABS( termptr->termptr->newx - middle ) -
+		ABS( termptr->termptr->xpos - middle ) ;
+
+    tmp_rows[net][bblock]-- ;
+    tmp_rows[net][ablock]++ ;
+    dimptr->dflag = 1 ;
+}
+
+return ;
+}
+
+
+
+wire_boundary( antrmptr )
+TEBOXPTR antrmptr ;
+{
+
+NBOXPTR netptr ;
+DBOXPTR dimptr ;
+TEBOXPTR termptr ;
+int x ;
+
+for( termptr = antrmptr ; termptr != TERMNULL ; termptr =
+					termptr->nextterm ) {
+    dimptr = netarray[ termptr->net ] ;
+    if( (netptr = dimptr->netptr) != NETNULL ) {
+	dimptr->xmin = dimptr->xmax = netptr->xpos ;
+    }
+    for( netptr = netptr->nterm ; netptr != NETNULL ;
+			      netptr = netptr->nterm ) {
+	x = netptr->xpos ;
+	if( x < dimptr->xmin ) {
+	    dimptr->xmin = x ;
+	} else if( x > dimptr->xmax ) {
+	    dimptr->xmax = x ;
+	}
+    }
+}
+return ;
+}
+
+
+
+wire_boundary_2( antrmptr )
+TEBOXPTR antrmptr ;
+{
+
+NBOXPTR netptr ;
+DBOXPTR dimptr ;
+TEBOXPTR termptr ;
+int x , net , row ;
+register char *rowsptr1 , *rowsptr2 ;
+
+for( termptr = antrmptr ; termptr ; termptr = termptr->nextterm ) {
+    net = termptr->net ;
+    dimptr = netarray[ net ] ;
+
+    missing_rows[net] = tmp_missing_rows[net] ;
+    num_feeds[net] = tmp_num_feeds[net] ;
+
+    rowsptr1 = rows[net] ;
+    rowsptr2 = tmp_rows[net] ;
+    for( row = 0 ; row <= numRows + 1 ; row++ ) {
+	rowsptr1[row] += rowsptr2[row] ;
+	rowsptr2[row] = 0 ;
+    }
+
+    if( (netptr = dimptr->netptr) != NETNULL ) {
+	dimptr->xmin = dimptr->xmax = netptr->xpos ;
+    }
+    for( netptr = netptr->nterm ; netptr ; netptr = netptr->nterm ) {
+	x = netptr->xpos ;
+	if( x < dimptr->xmin ) {
+	    dimptr->xmin = x ;
+	} else if( x > dimptr->xmax ) {
+	    dimptr->xmax = x ;
+	}
+    }
+}
+return ;
+}
+
+
+dbox_pos( antrmptr ) 
+TEBOXPTR antrmptr ;
+{
+
+TEBOXPTR termptr ;
+
+for( termptr = antrmptr ; termptr ; termptr = termptr->nextterm ) {
+    termptr->termptr->xpos = termptr->termptr->newx ;
+}
+
+return ;
+}	
+
+
+
+initialize_rows()
+{
+
+TEBOXPTR termptr ;
+int net , row , cell , min , max , f , m ;
+char *rowsptr ;
+
+num_feeds = (int *) safe_malloc( (1 + numnets) * sizeof(int) ) ;
+tmp_num_feeds = (int *) safe_malloc( (1 + numnets) * sizeof(int) ) ;
+missing_rows = (int *) safe_malloc( (1 + numnets) * sizeof(int) ) ;
+tmp_missing_rows = (int *) safe_malloc( (1 + numnets) * sizeof(int) ) ;
+rows = (char **) safe_malloc( (1 + numnets) * sizeof(char *) ) ;
+tmp_rows = (char **) safe_malloc( (1 + numnets) * sizeof(char *) ) ;
+for( net = 1 ; net <= numnets ; net++ ) {
+    rows[net] = (char *) safe_malloc( (2 + numRows) * sizeof(char) ) ;
+    tmp_rows[net] = (char *) safe_malloc( (2 + numRows) * sizeof(char));
+    for( row = 0 ; row <= numRows + 1 ; row++ ) {
+	rows[net][row] = 0 ;
+	tmp_rows[net][row] = 0 ;
+    }
+    missing_rows[net] = 0 ;
+    tmp_missing_rows[net] = 0 ;
+    num_feeds[net] = 0 ;
+    tmp_num_feeds[net] = 0 ;
+}
+
+for( cell = 1 ; cell <= numcells + numterms ; cell++ ) {
+    if( cell > numcells ) {
+	if( carray[cell]->padside != T && 
+				carray[cell]->padside != B &&
+				carray[cell]->padside != MTT &&
+				carray[cell]->padside != MBB ) {
+	    continue ;
+	} else if( carray[cell]->padside == T ||
+				carray[cell]->padside == MTT ) {
+	    carray[cell]->cblock = row = numRows + 1 ;
+	} else {
+	    carray[cell]->cblock = row = 0 ;
+	}
+    } else {
+	row = carray[cell]->cblock ;
+    }
+    for( termptr = carray[cell]->tileptr->termsptr ;
+		termptr != TERMNULL ; termptr = termptr->nextterm ) {
+	rows[ termptr->net ][ row ]++ ;
+    }
+}
+
+for( net = 1 ; net <= numnets ; net++ ) {
+    f = 0 ;
+    m = 0 ;
+    rowsptr = rows[net] ;
+    for( row = 0 ; rowsptr[row] == 0 ; row++ ) ;
+    min = row ;
+    for( row = numRows + 1 ; rowsptr[row] == 0 ; row-- ) ;
+    max = row ;
+    for( row = min ; row <= max ; row++ ) {
+	if( rowsptr[row] == 0 ) {
+	    f++ ;
+	} else {
+	    m++ ;
+	}
+    }
+    num_feeds[net] = f ;
+    if( min < max ) {
+	m += 2 ;
+    } else if( min == max ) {
+	m += 1 ;
+    } else {
+	m = 0 ;
+    }
+    missing_rows[net] = -m ;
+}
+
+return ;
+}
+
+
+
+check_row_values()
+{
+
+TEBOXPTR termptr ;
+int net , row , cell , min , max , f , m , fds, mrs ;
+char *rowsptr , **check_rows ;
+int *check_feeds ;
+
+check_feeds = (int *) safe_malloc( (1 + numnets) * sizeof(int) ) ;
+check_rows = (char **) safe_malloc( (1 + numnets) * sizeof(char *) ) ;
+for( net = 1 ; net <= numnets ; net++ ) {
+    check_rows[net] = (char *) safe_malloc((2+numRows) * sizeof(char));
+    for( row = 0 ; row <= numRows + 1 ; row++ ) {
+	check_rows[net][row] = 0 ;
+    }
+    check_feeds[net] = 0 ;
+}
+
+for( cell = 1 ; cell <= numcells + numterms ; cell++ ) {
+    if( cell > numcells ) {
+	if( carray[cell]->padside != T && 
+				carray[cell]->padside != B &&
+				carray[cell]->padside != MTT &&
+				carray[cell]->padside != MBB ) {
+	    continue ;
+	} else if( carray[cell]->padside == T ||
+				carray[cell]->padside == MTT ) {
+	    carray[cell]->cblock = row = numRows + 1 ;
+	} else {
+	    carray[cell]->cblock = row = 0 ;
+	}
+    } else {
+	row = carray[cell]->cblock ;
+    }
+    for( termptr = carray[cell]->tileptr->termsptr ;
+		termptr != TERMNULL ; termptr = termptr->nextterm ) {
+	check_rows[ termptr->net ][ row ]++ ;
+    }
+}
+
+fds = 0 ;
+mrs = 0 ;
+for( net = 1 ; net <= numnets ; net++ ) {
+    f = 0 ;
+    m = 0 ;
+    rowsptr = check_rows[net] ;
+    for( row = 0 ; rowsptr[row] == 0 ; row++ ) ;
+    min = row ;
+    for( row = numRows + 1 ; rowsptr[row] == 0 ; row-- ) ;
+    max = row ;
+    for( row = min ; row <= max ; row++ ) {
+	if( rowsptr[row] == 0 ) {
+	    f++ ;
+	} else {
+	    m++ ;
+	}
+    }
+    fds += f ;
+    if( min < max ) {
+	m += 2 ;
+    } else if( min == max ) {
+	m += 1 ;
+    } else {
+	m = 0 ;
+    }
+    mrs -= m ;
+}
+
+safe_free( check_feeds ) ;
+for( net = 1 ; net <= numnets ; net++ ) {
+    safe_free( check_rows[net] ) ;
+}
+safe_free( check_rows ) ;
+
+fprintf(fpo,"FEEDS:%d     MRs:%d\n", fds , mrs ) ;
+printf("FEEDS:%d     MRs:%d\n", fds , mrs ) ;
+fflush(stdout);
+fflush(fpo) ;
+
+return ;
+}
+
+
+eval_vert_cost( antrmptr )
+TEBOXPTR antrmptr ;
+{
+
+DBOXPTR  dimptr ;
+TEBOXPTR termptr ;
+int f , m , min , max , row , net ;
+char *rowsptr1 , *rowsptr2 ;
+
+for( termptr = antrmptr ; termptr != TERMNULL ; termptr =
+					    termptr->nextterm ) {
+    net = termptr->net ;
+    dimptr = netarray[ net ] ;
+    if( dimptr->dflag == 1 ) {
+	dimptr->dflag = 0 ;
+	f = 0 ;
+	m = 0 ;
+	rowsptr1 = rows[net] ;
+	rowsptr2 = tmp_rows[net] ;
+	for( row = 0 ; rowsptr1[row] + rowsptr2[row] == 0 ; row++ ) ;
+	min = row ;
+	for( row = numRows+1; rowsptr1[row] + rowsptr2[row] == 0;row--);
+	max = row ;
+	for( row = min ; row <= max ; row++ ) {
+	    if( rowsptr1[row] + rowsptr2[row] == 0 ) {
+		f++ ;
+	    } else {
+		m++ ;
+	    }
+	}
+	tmp_num_feeds[net] = f ;
+	if( min < max ) {
+	    m += 2 ;
+	} else if( min == max ) {
+	    m += 1 ;
+	} else {
+	    m = 0 ;
+	}
+	tmp_missing_rows[net] = -m ;
+
+	delta_vert_cost += ((tmp_num_feeds[net] - num_feeds[net]) +
+		       (tmp_missing_rows[net] - missing_rows[net])) *
+		       2 * rowHeight ;
+    }
+}
+return ;
+}
+
+
+
+vert_statistics()
+{
+
+int net ;
+
+tot_missing_rows = 0 ;
+tot_num_feeds = 0 ;
+for( net = 1 ; net <= numnets ; net++ ) {
+    tot_missing_rows += missing_rows[net] ;
+    tot_num_feeds += num_feeds[net] ;
+}
+return ;
+}
+
+
+
+
+
+clear_tmp_rows( antrmptr )
+TEBOXPTR antrmptr ;
+{
+
+TEBOXPTR termptr ;
+int row ;
+register char *rowsptr ;
+
+for( termptr = antrmptr ; termptr ; termptr = termptr->nextterm ) {
+    rowsptr = tmp_rows[termptr->net] ;
+    for( row = 0 ; row <= numRows + 1 ; row++ ) {
+	rowsptr[row] = 0 ;
+    }
+}
+return ;
+}
