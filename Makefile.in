@@ -181,7 +181,7 @@ OBJ=	${DIR}acceptt.o\
 	${DIR}xpickint.o\
 	${DIR}outcm.o
 
-TimberWolfSC : ${OBJ} 
+TimberWolfSC : obj ${OBJ} 
 	${CC} -c ${CFLAGS} date.c
 	mv date.o ${DIR}date.o 
 	${PURIFY} ${CC} ${CFLAGS} -o TimberWolfSC ${OBJ} ${LIB}
@@ -202,6 +202,10 @@ distclean: clean
 	       test2/*.sav test2/*.sv2 test2/*.twf
 	-rm -f test3/*.bak test3/*.out test3/*.pin test3/*.pl1 test3/*.pl2 \
 	       test3/*.sav test3/*.sv2 test3/*.twf
+
+obj:
+	mkdir obj
+
 
 ${OBJ} : standard.h
 ${DIR}move.o ${DIR}mt.o : mt.h
